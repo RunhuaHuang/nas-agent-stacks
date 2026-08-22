@@ -1,0 +1,3 @@
+# 关闭自动安装更新（版本由镜像锁定，升级流程见 docs/maintenance.md）
+[upgrade]
+auto_install = false

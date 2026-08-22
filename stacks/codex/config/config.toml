@@ -1,0 +1,16 @@
+model = "{{MODEL_NAME}}"
+model_provider = "custom"
+model_reasoning_effort = "high"
+disable_response_storage = true
+
+# 自定义渠道：必须支持 OpenAI responses 协议（wire_api 见 docs/pitfalls.md #14）
+[model_providers.custom]
+name = "custom"
+base_url = "{{MODEL_BASE_URL}}"
+wire_api = "responses"
+
+[projects."/projects"]
+trust_level = "trusted"
+
+[projects."/workspace"]
+trust_level = "trusted"

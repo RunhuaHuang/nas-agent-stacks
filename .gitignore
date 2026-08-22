@@ -1,0 +1,6 @@
+# 防呆：任何真实密钥/证书/令牌都不应进本仓库（模板里只允许 {{占位符}}）
+.env
+tls/
+*.token
+*.credentials.yaml
+git-credentials

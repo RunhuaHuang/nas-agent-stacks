@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "custom": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "自定义渠道",
+      "options": {
+        "baseURL": "{env:MODEL_BASE_URL}",
+        "apiKey": "{env:MODEL_API_KEY}"
+      },
+      "models": {
+        "{{MODEL_NAME}}": {
+          "name": "默认模型"
+        }
+      }
+    }
+  },
+  "model": "custom/{{MODEL_NAME}}",
+  "small_model": "custom/{{MODEL_NAME}}",
+  "compaction": {
+    "auto": true,
+    "prune": false,
+    "reserved": 10000
+  }
+}

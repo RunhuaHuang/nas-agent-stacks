@@ -1,0 +1,42 @@
+services:
+  opencode:
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    image: opencode-nas:latest
+    container_name: opencode
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    environment:
+      - TZ=Asia/Shanghai
+      - MODEL_BASE_URL=${MODEL_BASE_URL}
+      - MODEL_API_KEY=${MODEL_API_KEY}
+      - UV_CACHE_DIR=/workspace/.uv-cache
+      - UV_TOOL_DIR=/workspace/.uv-tools
+      - UV_TOOL_BIN_DIR=/workspace/.uv-bin
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # 挂载整个家目录换取灵活性；若要收紧边界，可删除第一行整目录挂载，
+    # 仅保留显式路径（部分"读 NAS 上任意文件"的能力会受影响）
+    volumes:
+      - "{{NAS_HOME}}:{{NAS_HOME}}"
+      - "{{NAS_HOME}}/workspace:/workspace"
+      - "{{NAS_HOME}}/Agents/projects:/projects"
+      - "{{NAS_HOME}}/Agents/config/AGENTS.md:/root/.config/opencode/AGENTS.md"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.config/opencode/skills"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.claude/skills"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.agents/skills"
+      - ./opencode.json:/root/.opencode/opencode.json
+      - ./opencode.json:/root/.config/opencode/opencode.json
+      - ./mcp:/root/.local/share/opencode
+      - "{{NAS_HOME}}/Agents/config/gitconfig:/root/.gitconfig"
+      - "{{NAS_HOME}}/Agents/config/git-credentials:/root/.git-credentials"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command: ["sleep", "infinity"]

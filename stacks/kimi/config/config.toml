@@ -1,0 +1,16 @@
+default_model = "custom/{{MODEL_NAME}}"
+default_permission_mode = "yolo"
+telemetry = false
+
+# 自定义渠道：OpenAI 兼容填 type = "openai"，Anthropic 协议填 "anthropic"
+[providers.custom]
+base_url = "{{MODEL_BASE_URL}}"
+type = "openai"
+api_key = "{{MODEL_API_KEY}}"
+
+[models."{{MODEL_NAME}}"]
+provider = "custom"
+model = "{{MODEL_NAME}}"
+max_context_size = 262144
+capabilities = ["thinking", "image_in", "tool_use"]
+display_name = "默认模型"

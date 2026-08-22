@@ -1,0 +1,70 @@
+services:
+  dsh:
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    image: dsh-nas:latest
+    container_name: dsh
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    environment:
+      - TZ=Asia/Shanghai
+      - DSH_HOME=/root/.dsh
+      - UV_CACHE_DIR=/workspace/.uv-cache
+      - UV_TOOL_DIR=/workspace/.uv-tools
+      - UV_TOOL_BIN_DIR=/workspace/.uv-bin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3080:3080"
+    volumes:
+      - "{{NAS_HOME}}:{{NAS_HOME}}"
+      - "{{NAS_HOME}}/workspace:/workspace"
+      - "{{NAS_HOME}}/Agents/projects:/projects"
+      - ./config:/root/.dsh
+      - "{{NAS_HOME}}/Agents/config/AGENTS.md:/root/.dsh/AGENTS.md"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.dsh/skills"
+      - "{{NAS_HOME}}/Agents/config/gitconfig:/root/.gitconfig"
+      - "{{NAS_HOME}}/Agents/config/git-credentials:/root/.git-credentials"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # WebUI 常驻主进程：--host 0.0.0.0 被 CLI 拒绝，全接口绑定经
+    # config/cordis.patch.yml 的配置层 patch 生效（pitfalls #8）；NAS 的 LAN
+    # 权威经 --trusted-host 声明，跨过 /api browser-trust fence。
+    # 外网访问模式：取消注释下面两行（Tailscale IP 与域名）。
+    working_dir: /projects
+    command:
+      - dsh
+      - web
+      - --trusted-host
+      - "{{LAN_IP}}"
+      # 外网访问模式：取消注释以下两行（Tailscale IP 与域名）
+      # - --trusted-host
+      # - "{{TS_IP}}"
+      # - --trusted-host
+      # - "{{TS_DOMAIN}}"
+
+  # TLS 反代（3443）：dsh 前端需要浏览器安全上下文（pitfalls #6）。
+  # 证书自签（gen-cert.sh 生成，SAN 含访问 IP），首次访问点"继续前往"；
+  # 明文 http://<ip>:3080 保留给 API/curl 用。
+  dsh-tls:
+    image: caddy:2-alpine
+    container_name: dsh-tls
+    restart: unless-stopped
+    depends_on:
+      - dsh
+    ports:
+      - "3443:3443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./tls:/certs:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

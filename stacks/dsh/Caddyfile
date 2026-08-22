@@ -1,0 +1,14 @@
+{
+	admin off
+	auto_https disable_redirects
+	# IP 字面量连接（浏览器/curl 对 IP 地址不发送 SNI），无 SNI 时按该名字匹配证书（pitfalls #7）
+	default_sni {{LAN_IP}}
+}
+
+# dsh WebUI 的 TLS 反代：https 才能提供浏览器安全上下文（pitfalls #6）。
+# 外网访问模式：把下面站点地址整行替换为
+#   https://{{LAN_IP}}:3443, https://{{TS_IP}}:3443 {
+https://{{LAN_IP}}:3443 {
+	tls /certs/cert.pem /certs/key.pem
+	reverse_proxy dsh:3080
+}

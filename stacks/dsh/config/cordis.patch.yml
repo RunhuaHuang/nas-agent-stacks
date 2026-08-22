@@ -1,0 +1,6 @@
+# dsh 部署层 patch：容器内全接口绑定（CLI 明确拒绝 --host 0.0.0.0，只能经配置层）。
+# 注意：!!js 是 dsh 自己的配置格式扩展，标准 YAML 校验器会报错——正常，勿"修复"（pitfalls #8）。
+- id: webserver
+  config:
+    host: 0.0.0.0
+    port: !!js ctx.webStartup.port ?? 3080

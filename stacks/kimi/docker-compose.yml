@@ -1,0 +1,38 @@
+services:
+  kimi:
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    image: kimi-nas:latest
+    container_name: kimi
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    environment:
+      - TZ=Asia/Shanghai
+      - UV_CACHE_DIR=/workspace/.uv-cache
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+      - UV_TOOL_DIR=/workspace/.uv-tools
+      - UV_TOOL_BIN_DIR=/workspace/.uv-bin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "58080:58080"
+    volumes:
+      - "{{NAS_HOME}}:{{NAS_HOME}}"
+      - "{{NAS_HOME}}/workspace:/workspace"
+      - "{{NAS_HOME}}/Agents/projects:/projects"
+      - ./config:/root/.kimi-code
+      - "{{NAS_HOME}}/Agents/config/AGENTS.md:/root/.kimi-code/AGENTS.md"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.kimi-code/skills"
+      - "{{NAS_HOME}}/Agents/config/gitconfig:/root/.gitconfig"
+      - "{{NAS_HOME}}/Agents/config/git-credentials:/root/.git-credentials"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # WebUI 常驻主进程（token 鉴权读 config/server.token）；
+    # TUI 用 docker exec -it kimi kimi 进入
+    command: ["kimi", "web", "--host", "0.0.0.0", "--port", "58080", "--no-open"]

@@ -1,0 +1,41 @@
+services:
+  claude:
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    image: claude-nas:latest
+    container_name: claude
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    environment:
+      - TZ=Asia/Shanghai
+      - UV_CACHE_DIR=/workspace/.uv-cache
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+      - UV_TOOL_DIR=/workspace/.uv-tools
+      - UV_TOOL_BIN_DIR=/workspace/.uv-bin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # 若挂载目录容器内读不了（常见于 NAS 厂商把家目录设为 770 用户:管理组），
+    # 取消注释并填宿主目录属组 gid（stat -c %g <目录> 查询）：
+    # group_add:
+    #   - "10"
+    volumes:
+      - "{{NAS_HOME}}:{{NAS_HOME}}"
+      - "{{NAS_HOME}}/workspace:/workspace"
+      - "{{NAS_HOME}}/Agents/projects:/projects"
+      - ./config:/root/.claude
+      - ./config/claude.json:/root/.claude.json
+      - "{{NAS_HOME}}/Agents/config/AGENTS.md:/root/.claude/AGENTS.md"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.claude/skills"
+      - "{{NAS_HOME}}/Agents/config/gitconfig:/root/.gitconfig"
+      - "{{NAS_HOME}}/Agents/config/git-credentials:/root/.git-credentials"
+      - "{{NAS_HOME}}/Agents/config/gitconfig:/home/node/.gitconfig"
+      - "{{NAS_HOME}}/Agents/config/git-credentials:/home/node/.git-credentials"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command: ["sleep", "infinity"]

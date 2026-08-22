@@ -1,0 +1,34 @@
+services:
+  codex:
+    build:
+      context: .
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    image: codex-nas:latest
+    container_name: codex
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    environment:
+      - TZ=Asia/Shanghai
+      - UV_CACHE_DIR=/workspace/.uv-cache
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+      - UV_TOOL_DIR=/workspace/.uv-tools
+      - UV_TOOL_BIN_DIR=/workspace/.uv-bin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "{{NAS_HOME}}:{{NAS_HOME}}"
+      - "{{NAS_HOME}}/workspace:/workspace"
+      - "{{NAS_HOME}}/Agents/projects:/projects"
+      - ./config:/root/.codex
+      - "{{NAS_HOME}}/Agents/config/AGENTS.md:/root/.codex/AGENTS.md"
+      - "{{NAS_HOME}}/Agents/config/skills:/root/.codex/skills"
+      - "{{NAS_HOME}}/Agents/config/gitconfig:/root/.gitconfig"
+      - "{{NAS_HOME}}/Agents/config/git-credentials:/root/.git-credentials"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command: ["sleep", "infinity"]
